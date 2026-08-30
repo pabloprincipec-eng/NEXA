@@ -27,14 +27,16 @@
     .cat small{font-size:11px}
     .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
     .card{background:white;border:1px solid #e0e8e3;border-radius:17px;overflow:hidden;cursor:pointer}
-    .pic{height:145px;background:#dfece2;display:grid;place-items:center;font-size:60px}
+    .pic{height:145px;background:#dfece2;display:grid;place-items:center;font-size:60px;overflow:hidden}
+    .pic img{width:100%;height:100%;object-fit:cover}
     .body{padding:11px}
     .body h3{margin:0 0 5px;font-size:15px}
     .price{color:#08724a;font-weight:850}
     .meta{font-size:12px;color:#6b7c73;margin-top:5px}
     .badge{display:inline-block;margin-top:8px;background:#e4f6ea;color:#08724a;border-radius:99px;padding:4px 7px;font-size:10px;font-weight:800}
     .detail,.form,.profile,.chat{background:#fff;border:1px solid #e0e8e3;border-radius:20px;padding:20px}
-    .bigpic{height:280px;border-radius:16px;background:#dfece2;display:grid;place-items:center;font-size:115px;margin-bottom:18px}
+    .bigpic{height:280px;border-radius:16px;background:#dfece2;display:grid;place-items:center;font-size:115px;margin-bottom:18px;overflow:hidden}
+    .bigpic img{width:100%;height:100%;object-fit:cover}
     .rows{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
     .row{border:1px solid #e0e8e3;border-radius:11px;padding:11px}
     .row small{display:block;color:#6b7c73}
@@ -46,6 +48,8 @@
     .form label{display:block;font-size:13px;font-weight:800;margin:13px 0 6px}
     .form input,.form select,.form textarea{width:100%;padding:11px;border:1px solid #d2ddd6;border-radius:10px}
     .form textarea{min-height:90px}
+    .preview-box{width:100%;height:150px;border:2px dashed #08724a;border-radius:12px;margin-top:10px;display:grid;place-items:center;background:#f8fcf9;overflow:hidden}
+    .preview-box img{width:100%;height:100%;object-fit:cover}
     .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
     .stat{text-align:center;background:#f2f7f3;border-radius:11px;padding:10px}
     .stat b{display:block;font-size:19px}
@@ -85,14 +89,13 @@
   </nav>
 
   <script>
-    // Inicializar productos en LocalStorage si no existen
+    let tempImage = '';
+
     const defaultProducts = [
-      { id: 1, icon: '🌽', name: 'Choclo fresco', price: 'S/ 1.00 / kg', stock: '500 kg', cat: 'Agricultura', location: 'Llamellín, Áncash', seller: 'Juan Pérez ✓' },
-      { id: 2, icon: '🥔', name: 'Papa blanca', price: 'S/ 1.50 / kg', stock: '300 kg', cat: 'Agricultura', location: 'Llamellín, Áncash', seller: 'Maria Solís ✓' },
-      { id: 3, icon: '🧀', name: 'Queso artesanal', price: 'S/ 25.00 / kg', stock: '50 kg', cat: 'Alimentos', location: 'Llamellín, Áncash', seller: 'Juan Pérez ✓' },
-      { id: 4, icon: '☕', name: 'Café tostado', price: 'S/ 18.00 / 250 g', stock: '80 bolsas', cat: 'Alimentos', location: 'Chanchamayo', seller: 'Pedro Gómez ✓' },
-      { id: 5, icon: '🪵', name: 'Mesa de madera', price: 'S/ 280.00 / unidad', stock: '4 unidades', cat: 'Carpintería', location: 'Llamellín, Áncash', seller: 'Carpintería San José' },
-      { id: 6, icon: '🍯', name: 'Miel local', price: 'S/ 20.00 / frasco', stock: '35 frascos', cat: 'Alimentos', location: 'Llamellín, Áncash', seller: 'Apícola Áncash' }
+      { id: 1, image: '🌽', name: 'Choclo fresco', price: 'S/ 1.00 / kg', stock: '500 kg', cat: 'Agricultura', location: 'Llamellín, Áncash', seller: 'Juan Pérez ✓' },
+      { id: 2, image: '🥔', name: 'Papa blanca', price: 'S/ 1.50 / kg', stock: '300 kg', cat: 'Agricultura', location: 'Llamellín, Áncash', seller: 'Maria Solís ✓' },
+      { id: 3, image: '🧀', name: 'Queso artesanal', price: 'S/ 25.00 / kg', stock: '50 kg', cat: 'Alimentos', location: 'Llamellín, Áncash', seller: 'Juan Pérez ✓' },
+      { id: 4, image: '☕', name: 'Café tostado', price: 'S/ 18.00 / 250 g', stock: '80 bolsas', cat: 'Alimentos', location: 'Chanchamayo', seller: 'Pedro Gómez ✓' }
     ];
 
     function getProducts() {
@@ -119,9 +122,16 @@
 
     let app = document.getElementById('app');
 
+    function renderMedia(imgData) {
+      if (imgData.startsWith('data:image')) {
+        return `<img src="${imgData}" alt="Imagen del producto">`;
+      }
+      return imgData;
+    }
+
     function card(p) {
       return `<article class="card" onclick="product(${p.id})">
-        <div class="pic">${p.icon}</div>
+        <div class="pic">${renderMedia(p.image)}</div>
         <div class="body">
           <h3>${p.name}</h3>
           <div class="price">${p.price}</div>
@@ -168,7 +178,7 @@
         <div class="title"><h2>Catálogo de productos</h2></div>
         <div class="search">⌕ <input value="${q}" placeholder="Buscar productos por nombre o categoría..." oninput="catalog(this.value)"></div>
         <div class="grid" style="margin-top:15px">
-          ${list.length ? list.map(card).join('') : '<div class="empty" style="grid-column:1/-1">No se encontraron productos en esta búsqueda.</div>'}
+          ${list.length ? list.map(card).join('') : '<div class="empty" style="grid-column:1/-1">No se encontraron productos.</div>'}
         </div>
       `;
     }
@@ -181,7 +191,7 @@
       app.innerHTML = `
         <button class="link" onclick="catalog()">← Volver al catálogo</button><br><br>
         <section class="detail">
-          <div class="bigpic">${p.icon}</div>
+          <div class="bigpic">${renderMedia(p.image)}</div>
           <h1>${p.name}</h1>
           <div class="price" style="font-size:22px">${p.price}</div>
           <div class="rows">
@@ -190,34 +200,28 @@
             <div class="row"><small>Categoría</small><b>${p.cat}</b></div>
             <div class="row"><small>Vendedor</small><b>${p.seller}</b></div>
           </div>
-          <p>Producto ofrecido directamente por un productor o emprendedor local. Consulta disponibilidad y coordina la entrega.</p>
+          <p>Producto ofrecido directamente por un productor local.</p>
           <div class="actions">
             <button class="btn outline" onclick="messages()">💬 Contactar</button>
-            <button class="btn primary" onclick="alert('Pedido enviado a ${p.seller}. Te contactará a la brevedad.')">Comprar ahora</button>
-            ${p.seller.includes('Tú') ? `<button class="btn danger" onclick="deleteProduct(${p.id})">Eliminar mi publicación</button>` : ''}
+            <button class="btn primary" onclick="alert('Pedido enviado a ${p.seller}.')">Comprar ahora</button>
+            ${p.seller.includes('Tú') ? `<button class="btn danger" onclick="deleteProduct(${p.id})">Eliminar publicación</button>` : ''}
           </div>
         </section>
       `;
     }
 
     function publish() {
+      tempImage = '📦';
       app.innerHTML = `
         <div class="title"><h2>Publicar nuevo producto</h2></div>
         <section class="form">
-          <div class="notice">💡 Completa los datos para que los compradores encuentren tu oferta.</div>
+          <div class="notice">💡 Completa la información para agregar un producto al catálogo.</div>
           
-          <label>Icono o Emoji del producto *</label>
-          <select id="p_icon">
-            <option value="🌽">🌽 Choclo / Maíz</option>
-            <option value="🥔">🥔 Papa / Tubérculo</option>
-            <option value="🧀">🧀 Queso / Lácteos</option>
-            <option value="☕">☕ Café / Infusión</option>
-            <option value="🪵">🪵 Madera / Carpintería</option>
-            <option value="🍯">🍯 Miel / Dulces</option>
-            <option value="🍞">🍞 Pan / Harinas</option>
-            <option value="🍎">🍎 Frutas</option>
-            <option value="🥩">🥩 Carnes</option>
-          </select>
+          <label>Foto del producto *</label>
+          <input type="file" id="p_file" accept="image/*" onchange="previewImage(event)">
+          <div class="preview-box" id="p_preview">
+            <span>📷 Selecciona una imagen desde tu dispositivo</span>
+          </div>
 
           <label>Nombre del producto *</label>
           <input id="p_name" placeholder="Ej. Palta Fuerte">
@@ -246,19 +250,31 @@
       `;
     }
 
+    function previewImage(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          tempImage = e.target.result;
+          document.getElementById('p_preview').innerHTML = `<img src="${tempImage}">`;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
     function handlePublish() {
       const name = document.getElementById('p_name').value.trim();
       const price = document.getElementById('p_price').value.trim();
       const stock = document.getElementById('p_stock').value.trim();
 
       if (!name || !price || !stock) {
-        alert('Por favor completa todos los campos requeridos.');
+        alert('Por favor completa los campos de nombre, precio y cantidad.');
         return;
       }
 
       const newProduct = {
         id: Date.now(),
-        icon: document.getElementById('p_icon').value,
+        image: tempImage || '📦',
         name: name,
         price: price,
         stock: stock,
@@ -268,7 +284,7 @@
       };
 
       saveProduct(newProduct);
-      alert('¡Tu producto ha sido publicado con éxito!');
+      alert('¡Producto publicado con éxito!');
       catalog();
     }
 
@@ -318,7 +334,6 @@
       `;
     }
 
-    // Carga inicial de la App
     home();
   </script>
 </body>
